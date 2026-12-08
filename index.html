@@ -259,12 +259,11 @@
         </div>
         <div>
           <p>Tell us what you’re working on and where you could use help.</p>
-          <!-- Add a form submission endpoint to data-endpoint before publishing. Keep the recipient in the form provider’s settings. -->
-          <form class="contact-form" id="project-form" method="post" data-endpoint="">
+          <form class="contact-form" id="project-form" method="post" action="https://formspree.io/f/xeakoyol">
             <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
             <label>Your email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
             <label class="message">How can we help?<textarea name="message" rows="3" maxlength="1500" required></textarea></label>
-            <div class="form-actions"><button type="submit" class="button" disabled>Send inquiry</button><p class="form-status" id="form-status" role="status">The contact form is temporarily unavailable.</p></div>
+            <div class="form-actions"><button type="submit" class="button">Send inquiry</button><p class="form-status" id="form-status" role="status"></p></div>
           </form>
         </div>
       </div>
@@ -277,35 +276,30 @@
   <script>
     const form = document.getElementById('project-form');
     const submitButton = form.querySelector('button[type="submit"]');
-    const status = document.getElementById('form-status');
-    const endpoint = form.dataset.endpoint.trim();
+    const formStatus = document.getElementById('form-status');
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (submitButton.disabled) return;
 
       submitButton.disabled = true;
-      status.textContent = 'Sending…';
+      formStatus.textContent = 'Sending…';
       try {
-        const response = await fetch(endpoint, {
+        const response = await fetch(form.action, {
           method: 'POST',
           body: new FormData(form),
           headers: { Accept: 'application/json' },
         });
         if (!response.ok) throw new Error('Inquiry submission failed');
         form.reset();
-        status.textContent = 'Thanks. Your inquiry was sent.';
+        formStatus.textContent = 'Thanks. Your inquiry was sent.';
       } catch {
-        status.textContent = 'We couldn’t send your inquiry. Please try again.';
+        formStatus.textContent = 'We couldn’t send your inquiry. Please try again.';
       } finally {
         submitButton.disabled = false;
       }
     });
 
-    if (endpoint) {
-      submitButton.disabled = false;
-      status.textContent = '';
-    }
   </script>
 </body>
 </html>
